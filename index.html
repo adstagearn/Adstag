@@ -1,0 +1,322 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Earn Rewards</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#080e1c;--panel:#14243b;--panel2:#101d31;--line:#29405f;--muted:#91a5c5;--mint:#43d6a1;--green:#20a879}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f4f7ff;font:15px Inter,system-ui,Arial,sans-serif;padding:22px 16px;max-width:680px;margin-inline:auto}
+.eyebrow{font-size:11px;letter-spacing:1.5px;color:#8291ad;font-weight:800}
+.top{display:flex;justify-content:space-between;align-items:center;margin:18px 0 24px}
+.top h1{font-size:27px;margin:9px 0}
+.pro{border:1px solid var(--line);background:#17243a;color:#a9f5d0;padding:9px 13px;border-radius:30px;font-size:12px;font-weight:800}
+.card{background:var(--panel2);border:1px solid #243650;border-radius:22px;padding:22px;margin:14px 0}
+.balance{background:var(--panel);border-color:var(--line);padding:26px}
+.points{font-size:clamp(42px,12vw,58px);font-weight:850;letter-spacing:-2px;margin:12px 0 3px}
+.sub{color:var(--muted);font-size:13px;line-height:1.5}
+.pill{display:inline-block;background:#1b9c72;color:white;border-radius:12px;padding:12px 17px;margin-top:20px;font-weight:750}
+.section-title{font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:800}
+.progress-head{display:flex;justify-content:space-between;align-items:end;margin:13px 0}
+.progress-head strong{font-size:21px}
+.track{height:9px;background:#263750;border-radius:20px;overflow:hidden}
+.fill{height:9px;width:0;background:var(--mint);border-radius:20px}
+.adrow{display:flex;gap:15px;align-items:center}
+.adicon{width:54px;height:54px;border-radius:15px;background:#1d775f;display:grid;place-items:center;font-size:25px;flex:none}
+.adrow h2{font-size:20px;margin:5px 0}
+.green{display:block;width:100%;border:0;border-radius:14px;padding:16px;background:var(--green);color:white;font-weight:800;font-size:15px;margin-top:18px}
+.green:disabled{opacity:.45}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{padding:20px 17px}
+.big{font-size:30px;font-weight:850;margin:12px 0 5px}
+.softbtn{display:block;text-align:center;text-decoration:none;color:#c9d7ec;background:#1d3450;border:0;border-radius:12px;padding:13px 8px;margin-top:14px;font-weight:700;width:100%}
+.field{width:100%;padding:15px;border:1px solid var(--line);background:var(--bg);border-radius:12px;color:white;margin-top:12px;font-size:14px}
+.status{font-size:12px;color:#9aabc4;margin-top:10px;line-height:1.5}
+.nav{display:flex;justify-content:space-around;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px 4px;margin-top:22px;color:#8fa1bc;font-size:11px}
+.nav span{display:block;font-size:22px;margin-bottom:5px}
+.nav .active{color:var(--mint);font-weight:800}
+.profile-id{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0b1526;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:14px}
+.profile-id strong{font-size:18px;letter-spacing:2px;color:var(--mint)}
+.credential{background:#0b1526;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:12px}
+.credential b{color:var(--mint);letter-spacing:1px;overflow-wrap:anywhere}
+.foot{text-align:center;color:#63748f;font-size:10px;letter-spacing:1px;font-weight:800;margin:22px 0 4px}
+@media(max-width:360px){.twocol{grid-template-columns:1fr}.top h1{font-size:23px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<div>
+  <div class="eyebrow">WELCOME TO REWARDS</div>
+  <h1>Earn more. Every day.</h1>
+</div>
+<div class="pro">✦ REWARDS</div>
+</header>
+
+<section class="card balance">
+<div class="eyebrow">TOTAL REWARD BALANCE</div>
+<div class="points" id="points">—</div>
+<div class="sub">POINTS · live account balance</div>
+<div class="pill">＋ &nbsp; Earn points</div>
+</section>
+
+<!-- USER ACCOUNT -->
+<section class="card" id="profile">
+<div class="section-title">YOUR ACCOUNT</div>
+<div class="sub" style="margin-top:8px">Your permanent 8-character member ID</div>
+
+<div class="profile-id">
+  <strong id="publicId">--------</strong>
+  <button class="softbtn" id="copyId" type="button" style="width:auto;margin:0;padding:9px 13px">Copy ID</button>
+</div>
+
+<div class="sub" style="margin-top:16px">Your automatically generated login details</div>
+
+<div class="credential">
+  USERNAME<br><b id="accountUsername">Loading…</b>
+</div>
+
+<div class="credential">
+  PASSWORD<br><b id="accountPassword">Shown after account creation</b>
+</div>
+
+<div class="status">
+  Save these details privately. The password should be shown only once when your account is created. Never share it with anyone.
+</div>
+
+<div class="sub" style="margin-top:16px">Customize your username (optional)</div>
+<input class="field" id="customUsername" maxlength="20" placeholder="New username (3–20 characters)" autocomplete="off">
+
+<button class="green" id="saveProfile" type="button">Update username</button>
+<div class="status" id="profileStatus"></div>
+</section>
+
+<!-- DAILY ADS -->
+<section class="card">
+<div class="section-title">DAILY AD GOAL</div>
+<div class="progress-head">
+  <strong id="daily">Loading…</strong>
+</div>
+<div class="track"><div class="fill" id="progress"></div></div>
+<div class="sub" id="left" style="margin-top:10px">Checking today's activity</div>
+</section>
+
+<!-- WATCH ADS -->
+<section class="card">
+<div class="adrow">
+  <div class="adicon">▶</div>
+  <div>
+   <div class="eyebrow" style="color:var(--mint)">WATCH &amp; EARN</div>
+   <h2>Earn 40 points per ad</h2>
+   <div class="sub">Maximum 30 ads per day · reward after verification</div>
+  </div>
+</div>
+<button class="green" id="watch">Watch rewarded ad</button>
+<div class="status" id="adstatus"></div>
+</section>
+
+<!-- REFERRAL AND WITHDRAW -->
+<div class="twocol">
+<section class="card mini">
+  <div class="section-title">INVITE FRIENDS</div>
+  <div class="big">1,000 pts</div>
+  <div class="sub">Per qualified referral</div>
+  <div class="sub" id="inviteCount" style="margin-top:9px">0 / 5 invites used</div>
+  <a class="softbtn" id="invite" href="#">Copy invite link</a>
+</section>
+
+<section class="card mini">
+  <div class="section-title">CASH OUT</div>
+  <div class="big">$3.00</div>
+  <div class="sub">Minimum · 60,000 points</div>
+  <a class="softbtn" href="#withdraw">Withdraw funds</a>
+</section>
+</div>
+
+<!-- WITHDRAWAL -->
+<section class="card" id="withdraw">
+<div class="section-title">USDT · BEP20 WITHDRAWAL</div>
+<div class="sub" style="margin-top:9px">Minimum withdrawal: 60,000 points = $3.00</div>
+
+<input class="field" id="loginUsername" placeholder="Account username" autocomplete="username">
+<input class="field" id="loginPassword" type="password" placeholder="6-character account password" autocomplete="current-password">
+<input class="field" id="wallet" placeholder="Your USDT BEP20 wallet address" autocomplete="off">
+
+<button class="green" id="withdrawBtn">Verify &amp; request withdrawal</button>
+<div class="status" id="wstatus"></div>
+</section>
+
+<nav class="nav">
+<div class="active"><span>⌂</span>Home</div>
+<div><span>▶</span>Earn</div>
+<div><span>♧</span>Invite</div>
+<div><span>◉</span>Wallet</div>
+<div><span>☻</span>Profile</div>
+</nav>
+
+<div class="foot">SECURE REWARDS · SIMPLE PAYOUTS</div>
+
+<script>
+const tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+const headers={
+'X-Telegram-Init-Data':tg.initData,
+'Content-Type':'application/json'
+};
+
+async function api(path,opts={}){
+const r=await fetch(path,{
+  ...opts,
+  headers:{...headers,...(opts.headers||{})}
+});
+let d={};
+try{d=await r.json()}catch(_){}
+if(!r.ok)throw new Error(d.detail||'Request failed');
+return d;
+}
+
+// LOAD USER DATA
+async function refresh(){
+try{
+  const d=await api('/api/me');
+
+  document.getElementById('points').textContent=
+   Number(d.points||0).toLocaleString();
+
+  document.getElementById('publicId').textContent=
+   d.public_id||'--------';
+
+  document.getElementById('accountUsername').textContent=
+   d.account_username||'Not generated';
+
+  document.getElementById('accountPassword').textContent=
+   d.new_password_once||'Hidden for security';
+
+  document.getElementById('customUsername').value=
+   d.display_name||'';
+
+  document.getElementById('daily').textContent=
+   `${d.daily_ads_used} of ${d.daily_ads_limit} ads watched`;
+
+  const pct=d.daily_ads_limit?
+   Math.min(100,d.daily_ads_used/d.daily_ads_limit*100):0;
+
+  document.getElementById('progress').style.width=pct+'%';
+
+  document.getElementById('left').textContent=
+   `${Math.max(0,d.daily_ads_limit-d.daily_ads_used)} ads left today`;
+
+  document.getElementById('watch').disabled=
+   d.daily_ads_used>=d.daily_ads_limit;
+
+  document.getElementById('inviteCount').textContent=
+   `${d.referrals_count||0} / 5 invites used`;
+
+  document.getElementById('invite').style.opacity=
+   (d.referrals_count||0)>=5?'.45':'1';
+
+}catch(e){
+  document.getElementById('daily').textContent='Unable to load account';
+  document.getElementById('left').textContent=e.message;
+}
+}
+
+// COPY MEMBER ID
+document.getElementById('copyId').onclick=async()=>{
+try{
+  await navigator.clipboard.writeText(
+   document.getElementById('publicId').textContent
+  );
+  document.getElementById('profileStatus').textContent='Member ID copied.';
+}catch(_){
+  document.getElementById('profileStatus').textContent='Copy unavailable.';
+}
+};
+
+// UPDATE USERNAME
+document.getElementById('saveProfile').onclick=async()=>{
+const s=document.getElementById('profileStatus');
+try{
+  const d=await api('/api/profile',{
+   method:'POST',
+   body:JSON.stringify({
+    username:document.getElementById('customUsername').value
+   })
+  });
+  s.textContent='Username updated: '+(d.username||'success');
+  refresh();
+}catch(e){
+  s.textContent=e.message;
+}
+};
+
+// WATCH AD
+document.getElementById('watch').onclick=async()=>{
+const s=document.getElementById('adstatus');
+try{
+  await api('/api/ad/start',{method:'POST'});
+  s.textContent='Ad session started. A verified ad-network callback is required before points are credited.';
+}catch(e){
+  s.textContent=e.message;
+}
+};
+
+// REFERRAL LINK
+document.getElementById('invite').onclick=async(e)=>{
+e.preventDefault();
+try{
+  const r=await api('/api/referral');
+
+  if((Number(document.getElementById('inviteCount').textContent.split('/')[0])||0)>=5){
+   e.target.textContent='Invite limit reached';
+   return;
+  }
+
+  if(r.link){
+   await navigator.clipboard.writeText(r.link);
+   e.target.textContent='Link copied!';
+  }else{
+   e.target.textContent='Referral link unavailable';
+  }
+}catch(err){
+  e.target.textContent=err.message;
+}
+};
+
+// WITHDRAWAL
+document.getElementById('withdrawBtn').onclick=async()=>{
+const s=document.getElementById('wstatus');
+try{
+  const d=await api('/api/withdraw',{
+   method:'POST',
+   body:JSON.stringify({
+    username:document.getElementById('loginUsername').value,
+    password:document.getElementById('loginPassword').value,
+    wallet:document.getElementById('wallet').value,
+    network:'BEP20'
+   })
+  });
+
+  s.textContent=
+   `Withdrawal request #${d.withdrawal_id} submitted: ${d.amount_usdt} USDT · ${d.status||'pending'}.`;
+
+  document.getElementById('loginPassword').value='';
+  refresh();
+
+}catch(e){
+  s.textContent=e.message;
+}
+};
+
+refresh();
+</script>
+</body>
+</html>
+
+
+9210830890:AAFWXCUX5rDQ3JynPvK2n-yT3xdk4ju45Ls
